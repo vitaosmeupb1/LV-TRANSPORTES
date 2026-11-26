@@ -181,6 +181,8 @@
         .badge-warning { background: #f4f7f8; color: #718096; border: 1px solid var(--line); }
         .badge-success { background: #e6f6f1; color: var(--success); }
         .badge-danger { background: var(--danger-pale); color: var(--danger); }
+        .badge-inativo { background: #edf2f4; color: #64748b; border: 1px solid #cbd5e1; }
+        tr.row-inativo td { opacity: 0.72; background-color: #fafbfc; }
 
         /* --- ALINHAMENTO COLUNA DE CHECKBOXES E BARRA DE AÇÕES EM MASSA --- */
         th.col-check, td.col-check {
@@ -2575,6 +2577,12 @@
         setPersistence(auth, browserSessionPersistence).catch(console.error);
 
         let funcionariosDB = [];
+        const isFuncionarioInativo = (f) => Boolean(f && f.ativo === false);
+        const isFuncionarioAtivo = (f) => !isFuncionarioInativo(f);
+        const isIdFuncionarioInativo = (idFunc) => {
+            const f = funcionariosDB.find(x => x.id === idFunc);
+            return isFuncionarioInativo(f);
+        };
         let veiculosDB = [];
         let lancamentosDB = []; 
         let descontosDB = []; 
@@ -3198,15 +3206,17 @@
 
         window.calcularResumoAbertoPorFuncionario = function() {
             const { fimMesAnteriorISO, fimMesAtualISO } = obterLimitesMesAnteriorEAtual();
-            const funcAptos = funcionariosDB.filter(f => f.funcao === 'Motorista' || f.funcao === 'Ajudante');
+            // Inicializa no topo apenas funcionários ATIVOS (inativos só entram abaixo se tiverem valor em aberto > 0)
+            const funcAptosAtivos = funcionariosDB.filter(f => (f.funcao === 'Motorista' || f.funcao === 'Ajudante') && isFuncionarioAtivo(f));
             const mapaResumo = new Map();
 
-            funcAptos.forEach(f => {
+            funcAptosAtivos.forEach(f => {
                 const nomeCompleto = `${f.nome} ${f.sobrenome || ''}`.trim();
                 mapaResumo.set(f.id, {
                     id: f.id,
                     nome: nomeCompleto,
                     funcao: f.funcao,
+                    inativo: false,
                     valorRotasAberto: 0,
                     qtdRotasAberto: 0,
                     qtdLancamentosAberto: 0,
@@ -3223,10 +3233,13 @@
             lancamentosDB.forEach(l => {
                 if (l.statusPagamento !== 'Sim') {
                     if (!mapaResumo.has(l.idFuncionario)) {
+                        const funcCadastro = funcionariosDB.find(f => f.id === l.idFuncionario);
+                        const nomeFunc = funcCadastro ? `${funcCadastro.nome} ${funcCadastro.sobrenome || ''}`.trim() : (l.nomeFuncionario || 'Funcionário');
                         mapaResumo.set(l.idFuncionario, {
                             id: l.idFuncionario,
-                            nome: l.nomeFuncionario || 'Funcionário',
-                            funcao: l.funcaoFuncionario || 'Motorista',
+                            nome: nomeFunc,
+                            funcao: (funcCadastro && funcCadastro.funcao) || l.funcaoFuncionario || 'Motorista',
+                            inativo: isFuncionarioInativo(funcCadastro),
                             valorRotasAberto: 0,
                             qtdRotasAberto: 0,
                             qtdLancamentosAberto: 0,
@@ -3286,6 +3299,8 @@
             const { fimMesAnteriorISO, fimMesAtualISO } = obterLimitesMesAnteriorEAtual();
             const listaCompleta = window.calcularResumoAbertoPorFuncionario();
             const listaFiltrada = listaCompleta.filter(item => {
+                // Oculta funcionários inativos dos cards no topo se estiverem com valor R$ 0,00
+                if (item.inativo && item.valorRotasAberto <= 0) return false;
                 if (filtroPreviaModo === 'abertos') return item.valorRotasAberto > 0;
                 if (filtroPreviaModo === 'fechamento') return item.valorFechamentoRegra > 0;
                 if (filtroPreviaModo === 'zerados') return item.valorRotasAberto <= 0;
@@ -3328,7 +3343,7 @@
                 return `
                     <div class="previa-card ${classeEstado} ${classeAtivo}" onclick="window.selecionarFuncionarioNaPreviaRelatorio('${item.id}')">
                         <div class="previa-card-top">
-                            <div class="previa-nome" title="${item.nome}">${item.nome}</div>
+                            <div class="previa-nome" title="${item.nome}${item.inativo ? ' (Inativo)' : ''}">${item.nome}${item.inativo ? ' <span class="badge badge-inativo" style="margin-left: 4px; vertical-align: middle;">INATIVO</span>' : ''}</div>
                             <div class="previa-valor">${formatarMoeda(valorExibido)}</div>
                         </div>
                         <div class="previa-meta">
@@ -3378,21 +3393,39 @@
             const currDescFiltroFunc = document.getElementById('filtro-desc-funcionario').value;
             const currLancVeiculo = document.getElementById('lanc-veiculo').value;
 
-            let optsFuncs = '<option value="">Selecione o Funcionário...</option>';
+            let optsFuncsAtivos = '<option value="">Selecione o Funcionário...</option>';
+            let optsFuncsComInativos = '<option value="">Selecione o Funcionário...</option>';
             let optsDashFuncs = '<option value="">Todos os Funcionários</option>';
             
             const funcAptos = funcionariosDB.filter(f => f.funcao === 'Motorista' || f.funcao === 'Ajudante');
-            funcAptos.forEach(f => {
+            const funcAptosAtivos = funcAptos
+                .filter(f => isFuncionarioAtivo(f))
+                .sort((a, b) => `${a.nome} ${a.sobrenome || ''}`.localeCompare(`${b.nome} ${b.sobrenome || ''}`));
+            const funcAptosInativos = funcAptos
+                .filter(f => isFuncionarioInativo(f))
+                .sort((a, b) => `${a.nome} ${a.sobrenome || ''}`.localeCompare(`${b.nome} ${b.sobrenome || ''}`));
+
+            funcAptosAtivos.forEach(f => {
                 const nomeCompleto = `${f.nome} ${f.sobrenome || ''}`.trim();
-                optsFuncs += `<option value="${f.id}">${nomeCompleto} (${f.funcao})</option>`;
-                optsDashFuncs += `<option value="${f.id}">${nomeCompleto} (${f.funcao})</option>`;
+                const optionHtml = `<option value="${f.id}">${nomeCompleto} (${f.funcao})</option>`;
+                optsFuncsAtivos += optionHtml;
+                optsFuncsComInativos += optionHtml;
+                optsDashFuncs += optionHtml;
+            });
+
+            funcAptosInativos.forEach(f => {
+                const nomeCompleto = `${f.nome} ${f.sobrenome || ''}`.trim();
+                const optionInativoHtml = `<option value="${f.id}">${nomeCompleto} (${f.funcao}) — [INATIVO]</option>`;
+                optsFuncsComInativos += optionInativoHtml;
+                optsDashFuncs += optionInativoHtml;
             });
             
+            // Novos lançamentos (Rotas, Descontos e Descontos Futuros): SOMENTE funcionários ATIVOS
             const currEditRotaFunc = document.getElementById('edit-rota-funcionario')?.value || '';
-            document.getElementById('lanc-funcionario').innerHTML = optsFuncs;
+            document.getElementById('lanc-funcionario').innerHTML = optsFuncsAtivos;
             document.getElementById('lanc-funcionario').value = currLancFunc;
             if (document.getElementById('edit-rota-funcionario')) {
-                document.getElementById('edit-rota-funcionario').innerHTML = optsFuncs;
+                document.getElementById('edit-rota-funcionario').innerHTML = optsFuncsComInativos;
                 document.getElementById('edit-rota-funcionario').value = currEditRotaFunc;
             }
             
@@ -3400,19 +3433,20 @@
             const currFiltroDescFutFunc = document.getElementById('filtro-descfut-funcionario')?.value || '';
             const currEditDescFutFunc = document.getElementById('edit-descfut-funcionario')?.value || '';
 
-            document.getElementById('desc-funcionario').innerHTML = optsFuncs;
+            document.getElementById('desc-funcionario').innerHTML = optsFuncsAtivos;
             document.getElementById('desc-funcionario').value = currDescFunc;
 
             if (document.getElementById('descfut-funcionario')) {
-                document.getElementById('descfut-funcionario').innerHTML = optsFuncs;
+                document.getElementById('descfut-funcionario').innerHTML = optsFuncsAtivos;
                 document.getElementById('descfut-funcionario').value = currDescFutFunc;
             }
             if (document.getElementById('edit-descfut-funcionario')) {
-                document.getElementById('edit-descfut-funcionario').innerHTML = optsFuncs;
+                document.getElementById('edit-descfut-funcionario').innerHTML = optsFuncsComInativos;
                 document.getElementById('edit-descfut-funcionario').value = currEditDescFutFunc;
             }
             
-            document.getElementById('filtro-funcionario').innerHTML = optsFuncs;
+            // Filtros de consulta: mostram todos, identificando claramente os inativos com [INATIVO]
+            document.getElementById('filtro-funcionario').innerHTML = optsFuncsComInativos;
             document.getElementById('filtro-funcionario').value = currFiltroFunc;
 
             document.getElementById('filtro-dash-funcionario').innerHTML = optsDashFuncs;
@@ -3457,14 +3491,22 @@
 
             const tbFunc = document.getElementById('tabela-funcionarios-espelho');
             tbFunc.innerHTML = '';
-            funcionariosDB.forEach(f => {
+            const funcsEspelhoOrdenados = [...funcionariosDB].sort((a, b) => {
+                const inatA = isFuncionarioInativo(a) ? 1 : 0;
+                const inatB = isFuncionarioInativo(b) ? 1 : 0;
+                if (inatA !== inatB) return inatA - inatB;
+                return `${a.nome || ''} ${a.sobrenome || ''}`.localeCompare(`${b.nome || ''} ${b.sobrenome || ''}`);
+            });
+            funcsEspelhoOrdenados.forEach(f => {
                 const nomeCompleto = `${f.nome} ${f.sobrenome || ''}`.trim();
                 const funcValida = (f.funcao === 'Motorista' || f.funcao === 'Ajudante');
                 const badge = f.funcao === 'Motorista' ? 'badge-mot' : (f.funcao === 'Ajudante' ? 'badge-aju' : 'badge-warning');
+                const inativo = isFuncionarioInativo(f);
+                const seloInativo = inativo ? ' <span class="badge badge-inativo" style="margin-left: 6px;">INATIVO</span>' : '';
                 
                 tbFunc.innerHTML += `
-                    <tr>
-                        <td><strong>${nomeCompleto}</strong></td>
+                    <tr class="${inativo ? 'row-inativo' : ''}">
+                        <td><strong>${nomeCompleto}</strong>${seloInativo}</td>
                         <td><span class="badge ${badge}">${funcValida ? f.funcao : 'Pendente'}</span></td>
                         <td>
                             <select class="form-control" style="min-height: 34px; padding: 5px; font-size: 12px;" onchange="window.atualizarFuncao('${f.id}', this.value)">
@@ -5519,15 +5561,17 @@
         window.calcularDadosRankingDoMes = function(anoMes, filtroFuncao = 'Todos') {
             const mapaParticipantes = new Map();
 
-            // Inicializa os funcionários aptos da equipe para que todos apareçam no ranking do mês
+            // Inicializa apenas funcionários ATIVOS da equipe (inativos só aparecem no ranking se tiverem rotas registradas naquele mês)
             funcionariosDB.forEach(f => {
                 if (f.funcao !== 'Motorista' && f.funcao !== 'Ajudante') return;
+                if (isFuncionarioInativo(f)) return;
                 if (filtroFuncao !== 'Todos' && f.funcao !== filtroFuncao) return;
                 const nomeCompleto = `${f.nome} ${f.sobrenome || ''}`.trim();
                 mapaParticipantes.set(f.id, {
                     id: f.id,
                     nome: nomeCompleto,
                     funcao: f.funcao,
+                    inativo: false,
                     totalRotas: 0,
                     totalLancamentos: 0,
                     diasAtivosSet: new Set(),
@@ -5550,10 +5594,12 @@
                 if (filtroFuncao !== 'Todos' && funcLanc !== filtroFuncao) return;
 
                 if (!mapaParticipantes.has(l.idFuncionario)) {
+                    const funcCad = funcionariosDB.find(f => f.id === l.idFuncionario);
                     mapaParticipantes.set(l.idFuncionario, {
                         id: l.idFuncionario,
-                        nome: l.nomeFuncionario || 'Funcionário',
-                        funcao: funcLanc,
+                        nome: funcCad ? `${funcCad.nome} ${funcCad.sobrenome || ''}`.trim() : (l.nomeFuncionario || 'Funcionário'),
+                        funcao: (funcCad && funcCad.funcao) || funcLanc,
+                        inativo: isFuncionarioInativo(funcCad),
                         totalRotas: 0,
                         totalLancamentos: 0,
                         diasAtivosSet: new Set(),
@@ -5759,7 +5805,7 @@
                                 <div class="podium-rank-pill">${medalhaTxt}</div>
                                 <div class="podium-avatar">${window.obterIniciaisNome(item.nome)}</div>
                                 <div class="podium-name">${item.nome}</div>
-                                <span style="font-size: 11px; font-weight: 700; color: var(--muted);">${badgeFunc}</span>
+                                <span style="font-size: 11px; font-weight: 700; color: var(--muted);">${badgeFunc}${item.inativo ? ' • <span class="badge badge-inativo" style="padding: 1px 5px; font-size: 9px;">INATIVO</span>' : ''}</span>
                                 <div class="podium-routes-num">${item.totalRotas}</div>
                                 <div class="podium-routes-label">rotas realizadas</div>
                                 <div class="podium-substats">
@@ -5846,6 +5892,7 @@
                                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                         <strong style="font-size: 13.5px; color: var(--ink);">${posReal}º — ${item.nome}</strong>
                                         <span class="badge ${badgeFuncClass}">${item.funcao}</span>
+                                        ${item.inativo ? '<span class="badge badge-inativo">INATIVO</span>' : ''}
                                     </div>
                                     <div>${insigniasHtml}</div>
                                 </td>
