@@ -698,8 +698,9 @@
                             <div class="entry-header"><div><h2>Notas fiscais</h2><p>Inclua novas receitas no controlo financeiro.</p></div><div class="totalizador-destaque total-entrada">Total da competência: <span id="total-entradas-tab">R$ 0,00</span></div></div>
                             <div class="entry-body">
                                 <form id="form-nf">
-                                    <div class="form-row form-row-2">
+                                    <div class="form-row form-row-3">
                                         <div><label class="field-label" for="nf-numero">Número da nota</label><input type="text" id="nf-numero" class="form-control" placeholder="Ex.: 1024" required oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                                        <div><label class="field-label" for="nf-competencia">Mês de competência</label><select id="nf-competencia" class="form-control" required title="Mês de competência"></select></div>
                                         <div><label class="field-label" for="nf-valor">Valor da receita</label><input type="text" inputmode="numeric" id="nf-valor" class="form-control" placeholder="R$ 0,00" oninput="window.mascaraMoeda(event)" required></div>
                                     </div>
                                     <div class="form-row"><div><label class="field-label" for="nf-cliente">Tomador / cliente</label><input type="text" id="nf-cliente" class="form-control" placeholder="Nome do cliente" required oninput="this.value = this.value.toUpperCase()"></div></div>
@@ -1185,6 +1186,14 @@
         return '';
     }
 
+    function obterCompetenciaNF(nf) {
+        if (!nf) return '';
+        if (nf.competencia && nf.competencia.length >= 7) return nf.competencia.substring(0, 7);
+        if (nf.status === 'pago' && nf.dataRecebimento && nf.dataRecebimento.length >= 7) return nf.dataRecebimento.substring(0, 7);
+        if (nf.dataLancamento && nf.dataLancamento.length >= 7) return nf.dataLancamento.substring(0, 7);
+        return '';
+    }
+
     function formatarMesCompetenciaCurto(ym) {
         if (!ym || ym.length < 7) return '-';
         const [ano, mes] = ym.substring(0, 7).split('-');
@@ -1197,7 +1206,8 @@
         const ano = anoRef || (document.getElementById('filtro-mes-lancamento')?.value || new Date().toISOString().slice(0, 7)).split('-')[0] || String(new Date().getFullYear());
         const selects = [
             document.getElementById('gasto-competencia'),
-            document.getElementById('edit-gasto-competencia')
+            document.getElementById('edit-gasto-competencia'),
+            document.getElementById('nf-competencia')
         ];
         selects.forEach(sel => {
             if (!sel) return;
@@ -1247,8 +1257,10 @@
             return; 
         }
 
-        if(isMesBloqueadoVerificacao(dataRecebimento)) {
-            alert("A data informada pertence a uma competência que já foi encerrada!");
+        const nfAlvo = notasFiscais.find(n => n.id === id);
+        const compVerificacao = (nfAlvo && nfAlvo.competencia) ? nfAlvo.competencia : dataRecebimento;
+        if(isMesBloqueadoVerificacao(compVerificacao)) {
+            alert("A competência deste lançamento já foi encerrada!");
             return;
         }
 
@@ -1790,7 +1802,11 @@
         if (!selectAno) return;
         const anoAtual = new Date().getFullYear();
         const anos = new Set([String(anoAtual - 2), String(anoAtual - 1), String(anoAtual), String(anoAtual + 1), String(anoAtual + 2)]);
-        notasFiscais.forEach(nf => { [nf.dataLancamento, nf.dataRecebimento].forEach(data => { if (data) anos.add(data.slice(0, 4)); }); });
+        notasFiscais.forEach(nf => {
+            const comp = obterCompetenciaNF(nf);
+            if (comp) anos.add(comp.slice(0, 4));
+            [nf.dataLancamento, nf.dataRecebimento].forEach(data => { if (data) anos.add(data.slice(0, 4)); });
+        });
         gastos.forEach(gasto => {
             const comp = obterCompetenciaGasto(gasto);
             if (comp) anos.add(comp.slice(0, 4));
@@ -1958,6 +1974,12 @@
             const form = document.getElementById('form-nf');
             delete form.dataset.editId;
             form.reset();
+            const mesAtual = document.getElementById('filtro-mes-lancamento').value;
+            const selectCompNf = document.getElementById('nf-competencia');
+            if (selectCompNf && mesAtual) {
+                window.popularSelectsMesCompetenciaGasto(mesAtual.split('-')[0], mesAtual);
+                selectCompNf.value = mesAtual;
+            }
             document.getElementById('btn-submit-nf').innerText = "Processar receita";
             document.getElementById('btn-cancel-nf').style.display = "none";
         }
@@ -1969,10 +1991,15 @@
     window.editarNF = function(id) {
         const nf = notasFiscais.find(n => n.id === id);
         if(!nf) return;
+        const compRef = obterCompetenciaNF(nf) || document.getElementById('filtro-mes-lancamento').value;
+        if(isMesBloqueadoVerificacao(compRef)) { alert("Período bloqueado!"); return; }
 
         document.getElementById('nf-numero').value = nf.numero;
         document.getElementById('nf-valor').value = formatarMoeda(nf.valor);
         document.getElementById('nf-cliente').value = nf.cliente;
+        window.popularSelectsMesCompetenciaGasto(compRef.split('-')[0], compRef);
+        const selectCompNf = document.getElementById('nf-competencia');
+        if (selectCompNf) selectCompNf.value = compRef;
         
         const form = document.getElementById('form-nf');
         form.dataset.editId = id;
@@ -2282,6 +2309,8 @@
             window.popularSelectsMesCompetenciaGasto(ano, mesSelecionado);
             const selectComp = document.getElementById('gasto-competencia');
             if (selectComp) selectComp.value = mesSelecionado;
+            const selectCompNf = document.getElementById('nf-competencia');
+            if (selectCompNf) selectCompNf.value = mesSelecionado;
 
             const dataInput = document.getElementById('gasto-data');
             if (dataInput) {
@@ -2335,7 +2364,7 @@
         const mesFiltro = document.getElementById('filtro-mes-lancamento').value;
         if(!mesFiltro) { alert("Selecione um mês."); return; }
 
-        const nfs = notasFiscais.filter(nf => (nf.status === 'pago' ? nf.dataRecebimento?.startsWith(mesFiltro) : nf.dataLancamento?.startsWith(mesFiltro)));
+        const nfs = notasFiscais.filter(nf => obterCompetenciaNF(nf) === mesFiltro);
         const gts = gastos.filter(g => obterCompetenciaGasto(g) === mesFiltro);
         const dados = [];
 
@@ -2471,7 +2500,7 @@
 
         let tARecMes = 0; 
         const mes = document.getElementById('filtro-mes-lancamento').value || new Date().toISOString().slice(0, 7);
-        notasFiscais.forEach(nf => { if (nf.status === 'pendente' && nf.dataLancamento && nf.dataLancamento.substring(0,7) === mes) tARecMes += parseFloat(nf.valor); });
+        notasFiscais.forEach(nf => { if (nf.status === 'pendente' && obterCompetenciaNF(nf) === mes) tARecMes += parseFloat(nf.valor); });
         document.getElementById('dash-a-receber').innerText = formatarMoeda(tARecMes);
     }
 
@@ -2482,21 +2511,24 @@
         let somaEntradas = 0;
 
         const nfsFiltradas = notasFiscais.filter(nf => {
-            if (nf.status === 'pago') { return nf.dataRecebimento && nf.dataRecebimento.startsWith(mesFiltro); } 
-            else { if (!nf.dataLancamento) return true; return nf.dataLancamento.startsWith(mesFiltro); }
+            const compNf = obterCompetenciaNF(nf);
+            if (!compNf) return true;
+            return compNf === mesFiltro;
         });
 
         nfsFiltradas.forEach((nf) => {
             somaEntradas += parseFloat(nf.valor);
             const tr = document.createElement('tr');
             const statusBadge = nf.status === 'pendente' ? '<span class="badge badge-warning">Pendente</span>' : '<span class="badge badge-success">Baixado</span>';
+            const compRefNf = obterCompetenciaNF(nf);
+            const badgeComp = `<span style="display:inline-block; font-size:10px; font-weight:700; color:var(--brand-dark); background:var(--brand-pale); padding:1px 6px; border-radius:4px; margin-top:3px;">Comp: ${formatarMesCompetenciaCurto(compRefNf)}</span>`;
             let botoesAcao = '';
             if (!estaBloqueado) {
                 const btnReceber = nf.status === 'pendente' ? `<button type="button" class="btn-icon btn-icon-success" onclick="window.abrirModal('${nf.id}')" title="Baixar Título">✓</button>` : '';
                 const btnEditar = `<button type="button" class="btn-icon btn-icon-edit" onclick="window.editarNF('${nf.id}')" title="Editar">${iconEdit}</button>`;
-                botoesAcao = `<div class="action-flex">${btnReceber} ${btnEditar} <button type="button" class="btn-icon btn-icon-danger" onclick="window.excluirNF('${nf.id}', '${nf.status === 'pago' ? nf.dataRecebimento : (nf.dataLancamento || '')}')" title="Excluir">${iconTrash}</button></div>`;
+                botoesAcao = `<div class="action-flex">${btnReceber} ${btnEditar} <button type="button" class="btn-icon btn-icon-danger" onclick="window.excluirNF('${nf.id}', '${compRefNf}')" title="Excluir">${iconTrash}</button></div>`;
             } else { botoesAcao = '<span style="color:var(--text-muted); font-size:11px;">Bloqueado</span>'; }
-            tr.innerHTML = `<td><strong>${nf.numero}</strong><br><span style="font-size:11px; color:var(--text-muted);">${nf.cliente}</span></td><td style="font-weight:600;">${formatarMoeda(nf.valor)}</td><td>${statusBadge}<br><span style="font-size:10px; color:var(--text-muted);">${nf.status === 'pago' ? formatarData(nf.dataRecebimento) : '-'}</span></td><td>${botoesAcao}</td>`;
+            tr.innerHTML = `<td><strong>${nf.numero}</strong><br><span style="font-size:11px; color:var(--text-muted);">${nf.cliente}</span></td><td style="font-weight:600;">${formatarMoeda(nf.valor)}</td><td>${statusBadge}<br><span style="font-size:10px; color:var(--text-muted);">${nf.status === 'pago' ? formatarData(nf.dataRecebimento) : '-'}</span><br>${badgeComp}</td><td>${botoesAcao}</td>`;
             tbody.appendChild(tr);
         });
 
@@ -2663,26 +2695,57 @@
 
     document.getElementById('form-nf').addEventListener('submit', async function(e) {
         e.preventDefault();
-        const mesFiltroAtual = document.getElementById('filtro-mes-lancamento').value;
-        if(isMesBloqueadoVerificacao(mesFiltroAtual)) { alert("Lançamento bloqueado: Competência encerrada!"); return; }
+        const competenciaForm = document.getElementById('nf-competencia').value || document.getElementById('filtro-mes-lancamento').value;
+        if (!competenciaForm) { alert("Por favor, selecione o mês de competência."); return; }
+        if (isMesBloqueadoVerificacao(competenciaForm)) { alert("Lançamento bloqueado: A competência selecionada está encerrada!"); return; }
         const valorDigitado = document.getElementById('nf-valor').value;
         const valorNumerico = window.converterMoedaParaFloat(valorDigitado);
         if (valorNumerico <= 0) { alert("Por favor, digite um valor válido maior que zero."); return; }
         const editId = this.dataset.editId;
 
         if (editId) {
-            const updateObj = { numero: document.getElementById('nf-numero').value, cliente: document.getElementById('nf-cliente').value.toUpperCase(), valor: valorNumerico };
+            const updateObj = {
+                numero: document.getElementById('nf-numero').value,
+                cliente: document.getElementById('nf-cliente').value.toUpperCase(),
+                valor: valorNumerico,
+                competencia: competenciaForm
+            };
             try {
                 await updateDoc(doc(db, "notasFiscais", editId), updateObj);
                 const nfIndex = notasFiscais.findIndex(n => n.id === editId);
                 if(nfIndex !== -1) { notasFiscais[nfIndex] = { ...notasFiscais[nfIndex], ...updateObj }; }
-                window.cancelarEdicao('nf'); atualizarDashboardPrincipal(); renderizarNF();
+                window.cancelarEdicao('nf');
+                if (document.getElementById('filtro-mes-lancamento').value !== competenciaForm) {
+                    document.getElementById('filtro-mes-lancamento').value = competenciaForm;
+                    window.mudarMesLancamento();
+                } else {
+                    atualizarDashboardPrincipal();
+                    renderizarNF();
+                }
             } catch(err) { console.error(err); }
         } else {
-            const novaNF = { numero: document.getElementById('nf-numero').value, cliente: document.getElementById('nf-cliente').value.toUpperCase(), valor: valorNumerico, status: 'pendente', dataLancamento: mesFiltroAtual + "-01" };
+            const novaNF = {
+                numero: document.getElementById('nf-numero').value,
+                cliente: document.getElementById('nf-cliente').value.toUpperCase(),
+                valor: valorNumerico,
+                status: 'pendente',
+                competencia: competenciaForm,
+                dataLancamento: competenciaForm + "-01"
+            };
             try { 
-                const docRef = await addDoc(collection(db, "notasFiscais"), novaNF); novaNF.id = docRef.id; notasFiscais.push(novaNF); 
-                this.reset(); atualizarDashboardPrincipal(); renderizarNF(); 
+                const docRef = await addDoc(collection(db, "notasFiscais"), novaNF);
+                novaNF.id = docRef.id;
+                notasFiscais.push(novaNF); 
+                this.reset();
+                const selectCompNf = document.getElementById('nf-competencia');
+                if (selectCompNf) selectCompNf.value = competenciaForm;
+                if (document.getElementById('filtro-mes-lancamento').value !== competenciaForm) {
+                    document.getElementById('filtro-mes-lancamento').value = competenciaForm;
+                    window.mudarMesLancamento();
+                } else {
+                    atualizarDashboardPrincipal();
+                    renderizarNF();
+                }
             } catch(e) { console.error(e); }
         }
     });
@@ -2752,7 +2815,11 @@
 
     function preencherAnosFiltro() {
         const anos = new Set();
-        notasFiscais.forEach(nf => { if(nf.dataRecebimento) anos.add(nf.dataRecebimento.split('-')[0]); });
+        notasFiscais.forEach(nf => {
+            const comp = obterCompetenciaNF(nf);
+            if (comp) anos.add(comp.split('-')[0]);
+            if (nf.dataRecebimento) anos.add(nf.dataRecebimento.split('-')[0]);
+        });
         gastos.forEach(gasto => {
             const comp = obterCompetenciaGasto(gasto);
             if (comp) anos.add(comp.split('-')[0]);
@@ -2783,7 +2850,10 @@
         categoriasDB.forEach(c => gastosPorCategoria[c.nome] = 0); gastosPorCategoria['OUTROS'] = 0; 
         const corBase = ['#8b5cf6', '#ef4444', '#f97316', '#eab308', '#14b8a6', '#db2777', '#3b82f6', '#06b6d4', '#64748b', '#84cc16'];
 
-        notasFiscais.forEach(nf => { if (nf.status === 'pago' && nf.dataRecebimento && nf.dataRecebimento.startsWith(mesAnoSelecionado)) totalEntradas += parseFloat(nf.valor); });
+        notasFiscais.forEach(nf => {
+            const compNf = obterCompetenciaNF(nf);
+            if (nf.status === 'pago' && compNf && compNf === mesAnoSelecionado) totalEntradas += parseFloat(nf.valor);
+        });
         
         gastos.forEach(gasto => {
             const compGasto = obterCompetenciaGasto(gasto);
@@ -2827,7 +2897,8 @@
         
         let saldoFimMes = 0;
         notasFiscais.forEach(nf => {
-            if (nf.status === 'pago' && nf.dataRecebimento && nf.dataRecebimento <= dataLimite) {
+            const compNf = obterCompetenciaNF(nf);
+            if (nf.status === 'pago' && compNf && compNf <= mesAnoSelecionado) {
                 saldoFimMes += parseFloat(nf.valor);
             }
         });
@@ -2867,7 +2938,13 @@
         let totalSaidasGrafico = 0;
         const ocultarIgnoradas = document.getElementById('chk-mostrar-ignoradas')?.checked || false;
 
-        notasFiscais.forEach(nf => { if (nf.status === 'pago' && nf.dataRecebimento && nf.dataRecebimento.startsWith(ano)) { entradasMes[parseInt(nf.dataRecebimento.split('-')[1]) - 1] += parseFloat(nf.valor); totalEntradas += parseFloat(nf.valor); } });
+        notasFiscais.forEach(nf => {
+            const compNf = obterCompetenciaNF(nf);
+            if (nf.status === 'pago' && compNf && compNf.startsWith(ano)) {
+                entradasMes[parseInt(compNf.split('-')[1], 10) - 1] += parseFloat(nf.valor);
+                totalEntradas += parseFloat(nf.valor);
+            }
+        });
         
         gastos.forEach(gasto => { 
             const compGasto = obterCompetenciaGasto(gasto);
