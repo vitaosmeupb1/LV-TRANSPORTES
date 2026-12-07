@@ -378,6 +378,41 @@
     .btn-salvar-nota-modal { min-height: 44px; padding: 10px 24px; border-radius: 10px; border: 0; background: var(--brand); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .2s; }
     .btn-salvar-nota-modal:hover { background: var(--brand-dark); transform: translateY(-1px); box-shadow: 0 7px 15px rgba(18,167,162,.2); }
     .anotacoes-vazio { padding: 34px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+    /* Botão e Modal de Importação de Saídas */
+    .btn-importar-saidas { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--brand); background: var(--brand-pale); color: var(--brand-dark); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .18s ease; white-space: nowrap; }
+    .btn-importar-saidas:hover:not(:disabled) { background: var(--brand); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(18,167,162,.18); }
+    .btn-importar-saidas:disabled { opacity: .45; cursor: not-allowed; }
+    .modal-importar-box { width: min(880px, 95vw); max-height: 90vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); animation: reveal .22s ease both; }
+    .modal-importar-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 24px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff 0%, #f8fbfc 100%); }
+    .modal-importar-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; letter-spacing: -.4px; color: var(--ink); margin: 0; }
+    .modal-importar-header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .import-comp-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--brand-pale); color: var(--brand-dark); border: 1px solid #bfeae6; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .modal-importar-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .import-textarea { width: 100%; min-height: 140px; max-height: 220px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; color: var(--ink); background: var(--surface-soft); outline: none; resize: vertical; transition: .2s; }
+    .import-textarea:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 4px rgba(18,167,162,.11); }
+    .import-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .import-summary-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 14px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--line); }
+    .import-summary-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .import-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
+    .import-pill.ok { background: var(--success-pale); border-color: #c8eddf; color: #16805d; }
+    .import-pill.warn { background: var(--warning-pale); border-color: #f3dfb6; color: #a86d1b; }
+    .import-pill.total { background: var(--danger-pale); border-color: #f1d2d2; color: #b54545; }
+    .import-bulk-cat { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .import-bulk-cat select { min-height: 36px; padding: 6px 10px; font-size: 12px; min-width: 210px; }
+    .import-preview-table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: auto; max-height: 310px; background: #fff; }
+    .import-preview-table-wrap table { min-width: 680px; }
+    .import-preview-table-wrap th { padding: 9px 11px; font-size: 10px; }
+    .import-preview-table-wrap td { padding: 9px 11px; font-size: 12px; }
+    .import-row-select { width: 100%; min-width: 155px; min-height: 33px; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 11.5px; color: var(--ink); background: #fff; }
+    .import-row-select.missing { border-color: var(--warning); background: var(--warning-pale); }
+    .import-row-vinculo { margin-top: 5px; display: flex; gap: 5px; flex-wrap: wrap; }
+    .import-row-vinculo select { min-width: 130px; min-height: 30px; padding: 4px 7px; font-size: 11px; border-radius: 7px; }
+    .import-row-ignored td { opacity: .52; background: #f8fafb; }
+    .modal-importar-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 24px; border-top: 1px solid var(--line); background: #fbfcfd; flex-wrap: wrap; }
+    .modal-importar-footer-actions { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+    .modal-importar-footer-actions button { min-height: 41px; padding: 9px 18px; border: 0; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all .2s; }
+    .modal-importar-footer-actions button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
     @media (max-width: 780px) {
         .modal-anotacoes-box { height: 92vh; width: 98vw; }
         .modal-anotacoes-body { grid-template-columns: 1fr; overflow-y: auto; }
@@ -722,7 +757,16 @@
                     <div id="view-saidas" class="view">
                         <div class="content-intro"><div><div class="eyebrow">Movimento financeiro</div><h1>Lançar saídas</h1><p>Registe custos, históricos e categorias da competência selecionada.</p></div></div>
                         <div class="entry-card" style="margin-bottom: 20px;">
-                            <div class="entry-header"><div><h2>Despesas operacionais</h2><p>Organize cada saída com precisão.</p></div><div class="totalizador-destaque total-saida">Total da competência: <span id="total-saidas-tab">R$ 0,00</span></div></div>
+                            <div class="entry-header">
+                                <div><h2>Despesas operacionais</h2><p>Organize cada saída com precisão.</p></div>
+                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                    <button type="button" id="btn-abrir-importar-saidas" class="btn-importar-saidas" onclick="window.abrirModalImportarSaidas()">
+                                        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                        Importar lançamentos
+                                    </button>
+                                    <div class="totalizador-destaque total-saida">Total da competência: <span id="total-saidas-tab">R$ 0,00</span></div>
+                                </div>
+                            </div>
                             <div class="entry-body">
                                 <form id="form-gasto">
                                     <div class="form-row form-row-3">
@@ -1047,6 +1091,73 @@
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" onclick="window.fecharModalEdicaoGasto()">Cancelar</button>
                 <button type="button" class="btn-confirm" onclick="window.salvarEdicaoGasto()">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Médio de Importação de Saídas (Excel) -->
+    <div class="modal-overlay" id="modal-importar-saidas">
+        <div class="modal-importar-box">
+            <div class="modal-importar-header">
+                <div>
+                    <h3>Importar Lançamentos de Saídas</h3>
+                    <p>Cole os dados diretamente do Excel para pré-visualizar e confirmar a importação.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="import-comp-badge" class="import-comp-pill">Competência: -</span>
+                    <button type="button" class="btn-fechar-notas" onclick="window.fecharModalImportarSaidas()" title="Fechar">✕</button>
+                </div>
+            </div>
+            <div class="modal-importar-body">
+                <div>
+                    <label class="field-label" for="import-saidas-texto" style="margin-bottom: 6px;">Cole aqui as linhas copiadas do Excel (Categoria | Data da Ocorrência | Histórico | Valor da Despesa)</label>
+                    <textarea id="import-saidas-texto" class="import-textarea" placeholder="Exemplo (copiado direto do Excel):&#10;CATEGORIA	DATA DA OCORRENCIA	HISTÓRICO	VALOR DA DESPESA&#10;	04/12/2026	PIX PARA 99 FOOD	R$ 101,76&#10;	05/12/2026	PIX PARA FREITAS MART 24H	R$ 30,37" oninput="window.processarTextoImportacaoSaidas()"></textarea>
+                    <div class="import-toolbar" style="margin-top: 8px;">
+                        <span style="font-size: 11.5px; color: var(--muted);">O <strong>Mês de competência</strong> de todos os lançamentos será o definido na barra lateral.</span>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn" style="background: #edf2f4; color: var(--ink-2);" onclick="window.limparImportacaoSaidas()">Limpar</button>
+                            <button type="button" class="btn" style="background: var(--brand); color: #fff;" onclick="window.processarTextoImportacaoSaidas()">Analisar texto</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="import-preview-container" style="display: none; flex-direction: column; gap: 12px;">
+                    <div class="import-summary-bar">
+                        <div class="import-summary-pills">
+                            <span id="import-pill-identificados" class="import-pill">0 identificados</span>
+                            <span id="import-pill-selecionados" class="import-pill ok">0 selecionados</span>
+                            <span id="import-pill-pendencias" class="import-pill warn" style="display: none;">0 pendentes</span>
+                            <span id="import-pill-total" class="import-pill total">Total: R$ 0,00</span>
+                        </div>
+                        <div class="import-bulk-cat">
+                            <select id="import-cat-padrao" class="form-control" title="Categoria padrão para os lançamentos"></select>
+                            <button type="button" class="btn" style="min-height: 36px; background: var(--ink); color: #fff;" onclick="window.aplicarCategoriaPadraoImportacao(true)">Aplicar vazios</button>
+                            <button type="button" class="btn" style="min-height: 36px; background: var(--surface-soft); border: 1px solid var(--line-strong); color: var(--ink-2);" onclick="window.aplicarCategoriaPadraoImportacao(false)">Aplicar a todos</button>
+                        </div>
+                    </div>
+
+                    <div class="import-preview-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 36px; text-align: center;"><input type="checkbox" id="import-check-all" checked onchange="window.toggleSelecionarTodosImportacao(this.checked)" title="Selecionar/desmarcar todos"></th>
+                                    <th style="min-width: 190px;">Categoria / Vínculo</th>
+                                    <th style="width: 105px;">Data</th>
+                                    <th>Histórico</th>
+                                    <th style="width: 115px; text-align: right;">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-preview-importacao"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-importar-footer">
+                <span id="import-status-msg" style="font-size: 12px; color: var(--muted); font-weight: 600;">Cole os dados do Excel acima para visualizar os lançamentos.</span>
+                <div class="modal-importar-footer-actions">
+                    <button type="button" class="btn-cancel" onclick="window.fecharModalImportarSaidas()">Cancelar</button>
+                    <button type="button" id="btn-confirmar-importacao" class="btn-confirm" disabled onclick="window.confirmarImportacaoSaidas()">Confirmar Importação</button>
+                </div>
             </div>
         </div>
     </div>
@@ -2303,6 +2414,7 @@
         const btnToggle = document.getElementById('btn-toggle-bloqueio');
         const btnSubmitNf = document.getElementById('btn-submit-nf');
         const btnSubmitGasto = document.getElementById('btn-submit-gasto');
+        const btnImportarSaidas = document.getElementById('btn-abrir-importar-saidas');
 
         if (mesSelecionado) {
             const [ano] = mesSelecionado.split('-');
@@ -2331,11 +2443,13 @@
             btnToggle.className = "spc-btn spc-lock-btn is-closed";
             btnSubmitNf.disabled = true;
             btnSubmitGasto.disabled = true;
+            if (btnImportarSaidas) btnImportarSaidas.disabled = true;
         } else {
             btnToggle.innerText = "Fechar Mês";
             btnToggle.className = "spc-btn spc-lock-btn";
             btnSubmitNf.disabled = false;
             btnSubmitGasto.disabled = false;
+            if (btnImportarSaidas) btnImportarSaidas.disabled = false;
         }
 
         atualizarCompetenciaVisual();
@@ -3404,6 +3518,486 @@
     window.excluirAnotacaoAtual = function() {
         const idAtiva = document.getElementById('anotacao-id-ativa').value;
         if (idAtiva) window.excluirAnotacaoPorId(idAtiva);
+    };
+
+    // --- IMPORTAÇÃO DE SAÍDAS VIA TEXTO (EXCEL) ---
+    let itensImportacaoSaidas = [];
+
+    function normalizarTextoComparacao(str) {
+        return String(str || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toUpperCase();
+    }
+
+    function escaparHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function parseDataExcel(texto) {
+        const s = String(texto || '').trim();
+        if (!s) return null;
+        let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+        if (m) {
+            let dia = parseInt(m[1], 10);
+            let mes = parseInt(m[2], 10);
+            let ano = parseInt(m[3], 10);
+            if (ano < 100) ano += 2000;
+            if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+            const d = new Date(ano, mes - 1, dia);
+            if (d.getFullYear() !== ano || d.getMonth() !== mes - 1 || d.getDate() !== dia) return null;
+            return `${String(ano).padStart(4, '0')}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        }
+        m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) {
+            const ano = parseInt(m[1], 10);
+            const mes = parseInt(m[2], 10);
+            const dia = parseInt(m[3], 10);
+            const d = new Date(ano, mes - 1, dia);
+            if (d.getFullYear() !== ano || d.getMonth() !== mes - 1 || d.getDate() !== dia) return null;
+            return s;
+        }
+        return null;
+    }
+
+    function parseValorExcel(texto) {
+        let s = String(texto || '')
+            .replace(/\u00a0/g, ' ')
+            .replace(/["']/g, '')
+            .replace(/R\$/gi, '')
+            .trim();
+        if (!s) return NaN;
+        if (s.startsWith('(') && s.endsWith(')')) s = s.slice(1, -1).trim();
+        s = s.replace(/\s+/g, '');
+        if (/^-?[\d\.]+,\d{1,2}$/.test(s)) {
+            s = s.replace(/\./g, '').replace(',', '.');
+        } else if (/^-?\d+,\d{1,2}$/.test(s)) {
+            s = s.replace(',', '.');
+        } else if (/^-?[\d,]+\.\d{1,2}$/.test(s)) {
+            s = s.replace(/,/g, '');
+        } else {
+            s = s.replace(/\./g, '').replace(',', '.');
+        }
+        const n = parseFloat(s);
+        return Number.isFinite(n) ? Math.abs(n) : NaN;
+    }
+
+    function casarCategoriaExcel(catRaw) {
+        const alvo = normalizarTextoComparacao(catRaw);
+        if (!alvo) return '';
+        const ativas = categoriasDB.filter(c => c.ativo !== false);
+        const exata = ativas.find(c => normalizarTextoComparacao(c.nome) === alvo);
+        return exata ? exata.nome : '';
+    }
+
+    function popularSelectCategoriaPadraoImportacao() {
+        const sel = document.getElementById('import-cat-padrao');
+        if (!sel) return;
+        const valAnterior = sel.value;
+        sel.innerHTML = '<option value="">Categoria padrão (opcional)...</option>';
+        categoriasDB
+            .filter(c => c.ativo !== false)
+            .sort((a, b) => a.nome.localeCompare(b.nome))
+            .forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.nome;
+                opt.textContent = c.nome;
+                sel.appendChild(opt);
+            });
+        if (valAnterior && Array.from(sel.options).some(o => o.value === valAnterior)) {
+            sel.value = valAnterior;
+        }
+    }
+
+    window.abrirModalImportarSaidas = function() {
+        const mesSidebar = document.getElementById('filtro-mes-lancamento').value;
+        if (!mesSidebar) {
+            alert("Selecione uma competência na barra lateral antes de importar.");
+            return;
+        }
+        if (isMesBloqueadoVerificacao(mesSidebar)) {
+            alert("Operação bloqueada: A competência selecionada na barra lateral está encerrada!");
+            return;
+        }
+        const badge = document.getElementById('import-comp-badge');
+        if (badge) badge.textContent = `Competência: ${formatarMesCompetenciaCurto(mesSidebar)}`;
+        popularSelectCategoriaPadraoImportacao();
+        window.limparImportacaoSaidas();
+        document.getElementById('modal-importar-saidas').style.display = 'flex';
+        setTimeout(() => document.getElementById('import-saidas-texto')?.focus(), 50);
+    };
+
+    window.fecharModalImportarSaidas = function() {
+        document.getElementById('modal-importar-saidas').style.display = 'none';
+    };
+
+    window.limparImportacaoSaidas = function() {
+        const ta = document.getElementById('import-saidas-texto');
+        if (ta) ta.value = '';
+        itensImportacaoSaidas = [];
+        const preview = document.getElementById('import-preview-container');
+        if (preview) preview.style.display = 'none';
+        const tbody = document.getElementById('tabela-preview-importacao');
+        if (tbody) tbody.innerHTML = '';
+        const status = document.getElementById('import-status-msg');
+        if (status) {
+            status.style.color = 'var(--muted)';
+            status.textContent = 'Cole os dados do Excel acima para visualizar os lançamentos.';
+        }
+        const btnConf = document.getElementById('btn-confirmar-importacao');
+        if (btnConf) {
+            btnConf.disabled = true;
+            btnConf.textContent = 'Confirmar Importação';
+        }
+    };
+
+    window.processarTextoImportacaoSaidas = function() {
+        const texto = document.getElementById('import-saidas-texto')?.value || '';
+        const linhas = texto.split(/\r?\n/);
+        const resultado = [];
+        const catPadraoAtual = document.getElementById('import-cat-padrao')?.value || '';
+
+        linhas.forEach((linhaRaw) => {
+            const linhaSemCR = linhaRaw.replace(/\r$/, '');
+            if (!linhaSemCR.trim()) return;
+
+            let catRaw = '';
+            let dataRaw = '';
+            let histRaw = '';
+            let valorRaw = '';
+
+            if (linhaSemCR.includes('\t')) {
+                const cols = linhaSemCR.split('\t');
+                if (cols.length >= 4) {
+                    catRaw = cols[0].trim();
+                    dataRaw = cols[1].trim();
+                    histRaw = cols[2].trim();
+                    valorRaw = cols[3].trim();
+                } else if (cols.length === 3) {
+                    if (parseDataExcel(cols[0])) {
+                        dataRaw = cols[0].trim();
+                        histRaw = cols[1].trim();
+                        valorRaw = cols[2].trim();
+                    } else {
+                        catRaw = cols[0].trim();
+                        dataRaw = cols[1].trim();
+                        valorRaw = cols[2].trim();
+                    }
+                }
+            } else if (linhaSemCR.includes(';')) {
+                const cols = linhaSemCR.split(';');
+                if (cols.length >= 4) {
+                    catRaw = cols[0].trim();
+                    dataRaw = cols[1].trim();
+                    histRaw = cols[2].trim();
+                    valorRaw = cols[3].trim();
+                } else if (cols.length === 3 && parseDataExcel(cols[0])) {
+                    dataRaw = cols[0].trim();
+                    histRaw = cols[1].trim();
+                    valorRaw = cols[2].trim();
+                }
+            } else {
+                const matchLinha = linhaSemCR.trim().match(/^(.*?)\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.*?)\s+((?:R\$\s*)?-?[\d\.]+,\d{2})$/i);
+                if (matchLinha) {
+                    catRaw = matchLinha[1].trim();
+                    dataRaw = matchLinha[2].trim();
+                    histRaw = matchLinha[3].trim();
+                    valorRaw = matchLinha[4].trim();
+                }
+            }
+
+            const dataISO = parseDataExcel(dataRaw);
+            const valorNum = parseValorExcel(valorRaw);
+
+            // Ignora automaticamente a linha de cabeçalho do Excel
+            const linhaNorm = normalizarTextoComparacao(linhaSemCR);
+            if (!dataISO && (Number.isNaN(valorNum) || valorNum <= 0)) {
+                if (linhaNorm.includes('CATEGORIA') || linhaNorm.includes('DATA') || linhaNorm.includes('HISTORICO') || linhaNorm.includes('VALOR')) {
+                    return;
+                }
+                return;
+            }
+            if (!dataISO || Number.isNaN(valorNum) || valorNum <= 0) return;
+
+            const categoriaCasada = casarCategoriaExcel(catRaw) || (!catRaw ? catPadraoAtual : '');
+            resultado.push({
+                selecionado: true,
+                categoriaRaw: catRaw,
+                categoria: categoriaCasada,
+                data: dataISO,
+                descricao: histRaw.toUpperCase(),
+                valor: valorNum,
+                veiculo: '',
+                funcionario: ''
+            });
+        });
+
+        itensImportacaoSaidas = resultado;
+        renderizarPreviewImportacaoSaidas();
+    };
+
+    function itemImportacaoTemPendencia(item) {
+        if (!item.categoria) return true;
+        const catObj = categoriasDB.find(c => c.nome === item.categoria);
+        if (catObj && catObj.pedeVeiculo && !item.veiculo) return true;
+        if (catObj && catObj.pedeFuncionario && !item.funcionario) return true;
+        return false;
+    }
+
+    function renderizarPreviewImportacaoSaidas() {
+        const preview = document.getElementById('import-preview-container');
+        const tbody = document.getElementById('tabela-preview-importacao');
+        const status = document.getElementById('import-status-msg');
+        const btnConf = document.getElementById('btn-confirmar-importacao');
+
+        if (!itensImportacaoSaidas.length) {
+            if (preview) preview.style.display = 'none';
+            if (tbody) tbody.innerHTML = '';
+            const textoAtual = (document.getElementById('import-saidas-texto')?.value || '').trim();
+            if (status) {
+                status.style.color = textoAtual ? 'var(--danger)' : 'var(--muted)';
+                status.textContent = textoAtual
+                    ? 'Nenhum lançamento válido encontrado. Verifique se o texto contém Data (DD/MM/AAAA) e Valor.'
+                    : 'Cole os dados do Excel acima para visualizar os lançamentos.';
+            }
+            if (btnConf) {
+                btnConf.disabled = true;
+                btnConf.textContent = 'Confirmar Importação';
+            }
+            return;
+        }
+
+        if (preview) preview.style.display = 'flex';
+        const categoriasAtivas = categoriasDB.filter(c => c.ativo !== false).sort((a, b) => a.nome.localeCompare(b.nome));
+        const veiculosAtivos = veiculosDB.filter(v => v.ativo !== false);
+        const funcionariosAtivos = funcionariosDB.filter(f => f.ativo !== false);
+
+        tbody.innerHTML = '';
+        itensImportacaoSaidas.forEach((item, idx) => {
+            const catObj = categoriasDB.find(c => c.nome === item.categoria);
+            const tr = document.createElement('tr');
+            if (!item.selecionado) tr.className = 'import-row-ignored';
+
+            let optsCat = '<option value="">Selecione a categoria...</option>';
+            categoriasAtivas.forEach(c => {
+                optsCat += `<option value="${escaparHtml(c.nome)}" ${item.categoria === c.nome ? 'selected' : ''}>${escaparHtml(c.nome)}</option>`;
+            });
+
+            let htmlVinculos = '';
+            if (catObj && (catObj.pedeVeiculo || catObj.pedeFuncionario)) {
+                let camposV = '';
+                if (catObj.pedeVeiculo) {
+                    let optsV = '<option value="">🚗 Veículo...</option>';
+                    veiculosAtivos.forEach(v => {
+                        const rot = `${v.marcaModelo} - ${v.placa}`;
+                        optsV += `<option value="${escaparHtml(rot)}" ${item.veiculo === rot ? 'selected' : ''}>${escaparHtml(rot)}</option>`;
+                    });
+                    camposV += `<select class="import-row-select ${!item.veiculo && item.selecionado ? 'missing' : ''}" onchange="window.atualizarItemImportacao(${idx}, 'veiculo', this.value)">${optsV}</select>`;
+                }
+                if (catObj.pedeFuncionario) {
+                    let optsF = '<option value="">👤 Funcionário...</option>';
+                    funcionariosAtivos.forEach(f => {
+                        const nomeF = `${f.nome} ${f.sobrenome}`.trim();
+                        optsF += `<option value="${escaparHtml(nomeF)}" ${item.funcionario === nomeF ? 'selected' : ''}>${escaparHtml(nomeF)}</option>`;
+                    });
+                    camposV += `<select class="import-row-select ${!item.funcionario && item.selecionado ? 'missing' : ''}" onchange="window.atualizarItemImportacao(${idx}, 'funcionario', this.value)">${optsF}</select>`;
+                }
+                htmlVinculos = `<div class="import-row-vinculo">${camposV}</div>`;
+            }
+
+            const avisoCatRaw = (!item.categoria && item.categoriaRaw)
+                ? `<div style="font-size: 10px; color: #a86d1b; margin-top: 3px;">Excel: "${escaparHtml(item.categoriaRaw)}" (não cadastrada)</div>`
+                : '';
+
+            tr.innerHTML = `
+                <td style="text-align: center;">
+                    <input type="checkbox" ${item.selecionado ? 'checked' : ''} onchange="window.atualizarItemImportacao(${idx}, 'selecionado', this.checked)">
+                </td>
+                <td>
+                    <select class="import-row-select ${!item.categoria && item.selecionado ? 'missing' : ''}" onchange="window.atualizarItemImportacao(${idx}, 'categoria', this.value)">${optsCat}</select>
+                    ${avisoCatRaw}
+                    ${htmlVinculos}
+                </td>
+                <td style="white-space: nowrap; font-weight: 600;">${formatarData(item.data)}</td>
+                <td>${escaparHtml(item.descricao || '-')}</td>
+                <td style="text-align: right; font-weight: 700; white-space: nowrap;">${formatarMoeda(item.valor)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        atualizarResumoImportacaoSaidas();
+    }
+
+    function atualizarResumoImportacaoSaidas() {
+        const selecionados = itensImportacaoSaidas.filter(i => i.selecionado);
+        const pendentes = selecionados.filter(i => itemImportacaoTemPendencia(i));
+        const totalSelecionado = selecionados.reduce((acc, i) => acc + i.valor, 0);
+
+        const elId = document.getElementById('import-pill-identificados');
+        const elSel = document.getElementById('import-pill-selecionados');
+        const elPend = document.getElementById('import-pill-pendencias');
+        const elTot = document.getElementById('import-pill-total');
+        const chkAll = document.getElementById('import-check-all');
+        const status = document.getElementById('import-status-msg');
+        const btnConf = document.getElementById('btn-confirmar-importacao');
+
+        if (elId) elId.textContent = `${itensImportacaoSaidas.length} identificado${itensImportacaoSaidas.length === 1 ? '' : 's'}`;
+        if (elSel) elSel.textContent = `${selecionados.length} selecionado${selecionados.length === 1 ? '' : 's'}`;
+        if (elTot) elTot.textContent = `Total: ${formatarMoeda(totalSelecionado)}`;
+        if (elPend) {
+            if (pendentes.length > 0) {
+                elPend.style.display = 'inline-flex';
+                elPend.textContent = `${pendentes.length} sem categoria/vínculo`;
+            } else {
+                elPend.style.display = 'none';
+            }
+        }
+        if (chkAll) {
+            chkAll.checked = itensImportacaoSaidas.length > 0 && selecionados.length === itensImportacaoSaidas.length;
+        }
+
+        const mesSidebar = document.getElementById('filtro-mes-lancamento').value;
+        if (selecionados.length === 0) {
+            if (status) {
+                status.style.color = 'var(--muted)';
+                status.textContent = 'Selecione ao menos um lançamento para importar.';
+            }
+            if (btnConf) {
+                btnConf.disabled = true;
+                btnConf.textContent = 'Confirmar Importação';
+            }
+        } else if (pendentes.length > 0) {
+            if (status) {
+                status.style.color = '#a86d1b';
+                status.textContent = `Preencha a categoria (e vínculo obrigatório, se houver) nos ${pendentes.length} item(ns) destacado(s).`;
+            }
+            if (btnConf) {
+                btnConf.disabled = true;
+                btnConf.textContent = `Confirmar Importação (${selecionados.length})`;
+            }
+        } else {
+            if (status) {
+                status.style.color = '#16805d';
+                status.textContent = `Pronto para importar ${selecionados.length} lançamento(s) na competência ${formatarMesCompetenciaCurto(mesSidebar)}.`;
+            }
+            if (btnConf) {
+                btnConf.disabled = false;
+                btnConf.textContent = `Confirmar Importação (${selecionados.length})`;
+            }
+        }
+    }
+
+    window.atualizarItemImportacao = function(idx, campo, valor) {
+        const item = itensImportacaoSaidas[idx];
+        if (!item) return;
+        item[campo] = valor;
+        if (campo === 'categoria') {
+            const catObj = categoriasDB.find(c => c.nome === valor);
+            if (!catObj || !catObj.pedeVeiculo) item.veiculo = '';
+            if (!catObj || !catObj.pedeFuncionario) item.funcionario = '';
+        }
+        renderizarPreviewImportacaoSaidas();
+    };
+
+    window.toggleSelecionarTodosImportacao = function(marcado) {
+        itensImportacaoSaidas.forEach(item => { item.selecionado = Boolean(marcado); });
+        renderizarPreviewImportacaoSaidas();
+    };
+
+    window.aplicarCategoriaPadraoImportacao = function(somenteVazios) {
+        const cat = document.getElementById('import-cat-padrao')?.value || '';
+        if (!cat) {
+            alert("Selecione uma categoria padrão ao lado antes de aplicar.");
+            return;
+        }
+        itensImportacaoSaidas.forEach(item => {
+            if (!somenteVazios || !item.categoria) {
+                item.categoria = cat;
+                const catObj = categoriasDB.find(c => c.nome === cat);
+                if (!catObj || !catObj.pedeVeiculo) item.veiculo = '';
+                if (!catObj || !catObj.pedeFuncionario) item.funcionario = '';
+            }
+        });
+        renderizarPreviewImportacaoSaidas();
+    };
+
+    window.confirmarImportacaoSaidas = async function() {
+        const competenciaSidebar = document.getElementById('filtro-mes-lancamento').value;
+        if (!competenciaSidebar) {
+            alert("Selecione uma competência na barra lateral.");
+            return;
+        }
+        if (isMesBloqueadoVerificacao(competenciaSidebar)) {
+            alert("Importação bloqueada: A competência da barra lateral está encerrada!");
+            return;
+        }
+
+        const selecionados = itensImportacaoSaidas.filter(i => i.selecionado);
+        if (!selecionados.length) return;
+
+        const pendentes = selecionados.filter(i => itemImportacaoTemPendencia(i));
+        if (pendentes.length > 0) {
+            alert("Preencha todas as categorias e vínculos obrigatórios antes de confirmar a importação.");
+            return;
+        }
+
+        const totalGeral = selecionados.reduce((acc, i) => acc + i.valor, 0);
+        if (!confirm(`Confirma a importação de ${selecionados.length} lançamento(s) (Total: ${formatarMoeda(totalGeral)}) para a competência ${formatarMesCompetenciaCurto(competenciaSidebar)}?`)) {
+            return;
+        }
+
+        const btnConf = document.getElementById('btn-confirmar-importacao');
+        const status = document.getElementById('import-status-msg');
+        btnConf.disabled = true;
+
+        let maxOrdemAtual = gastos.reduce((max, item) => Math.max(max, item._ordem || 0), 0);
+        const baseTime = Date.now();
+        let importados = 0;
+
+        try {
+            for (let i = 0; i < selecionados.length; i++) {
+                const item = selecionados[i];
+                if (status) {
+                    status.style.color = 'var(--info)';
+                    status.textContent = `Importando lançamento ${i + 1} de ${selecionados.length}...`;
+                }
+                const catObj = categoriasDB.find(c => c.nome === item.categoria);
+                const novoGasto = {
+                    categoria: item.categoria,
+                    competencia: competenciaSidebar,
+                    descricao: (item.descricao || '').toUpperCase(),
+                    valor: item.valor,
+                    data: item.data,
+                    veiculo: (catObj && catObj.pedeVeiculo) ? (item.veiculo || null) : null,
+                    funcionario: (catObj && catObj.pedeFuncionario) ? (item.funcionario || null) : null,
+                    criadoEm: baseTime + i
+                };
+                const docRef = await addDoc(collection(db, "gastos"), novoGasto);
+                maxOrdemAtual += 1;
+                gastos.push({ id: docRef.id, _ordem: maxOrdemAtual, ...novoGasto });
+                importados += 1;
+            }
+
+            window.fecharModalImportarSaidas();
+            atualizarDashboardPrincipal();
+            window.renderizarGastos();
+            renderizarListasDeCategorias();
+            renderizarListaVeiculos();
+            renderizarListaFuncionarios();
+            alert(`${importados} lançamento(s) importado(s) com sucesso para ${formatarMesCompetenciaCurto(competenciaSidebar)}!`);
+        } catch (err) {
+            console.error("Erro durante importação de saídas:", err);
+            alert(`Erro ao importar lançamentos. ${importados} de ${selecionados.length} foram gravados antes da falha.`);
+            atualizarDashboardPrincipal();
+            window.renderizarGastos();
+            btnConf.disabled = false;
+        }
     };
 
     inicializarCompetenciaVisual();
